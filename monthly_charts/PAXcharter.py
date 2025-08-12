@@ -78,7 +78,11 @@ while True:
     users_df_tmp = pd.json_normalize(users)
     users_df_tmp = users_df_tmp[['id', 'profile.display_name', 'profile.real_name']]
     users_df_tmp = users_df_tmp.rename(columns={'id' : 'user_id', 'profile.display_name' : 'user_name', 'profile.real_name' : 'real_name'})
-    users_df = users_df.append(users_df_tmp, ignore_index=True)
+    # Pandas version compatibility: use append() if available, otherwise use concat()
+    if hasattr(users_df, 'append'):
+        users_df = users_df.append(users_df_tmp, ignore_index=True)
+    else:
+        users_df = pd.concat([users_df, users_df_tmp], ignore_index=True)
     if next_cursor:
         # Keep going from next offset.
         #print('next_cursor =' + next_cursor)
